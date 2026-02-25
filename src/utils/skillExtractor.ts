@@ -1,141 +1,123 @@
 import type { ExtractedSkills } from '../types/analysis'
+import { defaultExtractedSkills, defaultFallbackSkills } from '../types/analysis'
 
-const SKILL_CATEGORIES = {
-  coreCS: ['DSA', 'OOP', 'DBMS', 'OS', 'Networks'],
-  languages: ['Java', 'Python', 'JavaScript', 'TypeScript', 'C', 'C++', 'C#', 'Go'],
-  web: ['React', 'Next.js', 'Node.js', 'Express', 'REST', 'GraphQL'],
-  data: ['SQL', 'MongoDB', 'PostgreSQL', 'MySQL', 'Redis'],
-  cloudDevOps: ['AWS', 'Azure', 'GCP', 'Docker', 'Kubernetes', 'CI/CD', 'Linux'],
-  testing: ['Selenium', 'Cypress', 'Playwright', 'JUnit', 'PyTest'],
-}
-
-const GENERAL_FRESHER_STACK: ExtractedSkills = {
-  coreCS: ['DSA', 'OOP', 'DBMS'],
-  languages: ['Java', 'Python'],
-  web: ['REST'],
-  data: ['SQL'],
-  cloudDevOps: ['Linux'],
-  testing: [],
+// Skill keyword mappings
+const SKILL_KEYWORDS: Record<string, string[]> = {
+  coreCS: [
+    'data structures', 'algorithms', 'dsa', 'operating system', 'os',
+    'computer networks', 'cn', 'dbms', 'database management',
+    'oops', 'object oriented', 'system design', 'computer architecture',
+    'compiler design', 'theory of computation', 'toc'
+  ],
+  languages: [
+    'c', 'c++', 'cpp', 'java', 'python', 'javascript', 'js',
+    'typescript', 'ts', 'go', 'golang', 'rust', 'kotlin',
+    'swift', 'ruby', 'php', 'c#', 'csharp', '.net'
+  ],
+  web: [
+    'html', 'css', 'react', 'angular', 'vue', 'svelte',
+    'node', 'nodejs', 'express', 'nextjs', 'django', 'flask',
+    'spring', 'spring boot', 'rest api', 'graphql', 'json',
+    'bootstrap', 'tailwind', 'sass', 'less', 'webpack',
+    'frontend', 'backend', 'full stack', 'mern', 'mean'
+  ],
+  data: [
+    'sql', 'mysql', 'postgresql', 'mongodb', 'redis', 'cassandra',
+    'elasticsearch', 'data analysis', 'data science', 'machine learning',
+    'ml', 'deep learning', 'tensorflow', 'pytorch', 'pandas',
+    'numpy', 'scikit-learn', 'tableau', 'power bi', 'hadoop',
+    'spark', 'kafka', 'airflow'
+  ],
+  cloud: [
+    'aws', 'azure', 'gcp', 'google cloud', 'docker', 'kubernetes',
+    'jenkins', 'git', 'github', 'gitlab', 'ci/cd', 'terraform',
+    'ansible', 'prometheus', 'grafana', 'nginx', 'apache',
+    'linux', 'unix', 'shell scripting', 'bash', 'devops'
+  ],
+  testing: [
+    'unit testing', 'integration testing', 'jest', 'mocha', 'cypress',
+    'selenium', 'automation testing', 'manual testing', 'qa',
+    'quality assurance', 'test cases', 'bug tracking', 'jira',
+    'postman', 'api testing', 'performance testing', 'load testing'
+  ]
 }
 
 export function extractSkills(jdText: string): ExtractedSkills {
-  const text = jdText.toLowerCase()
-  const extracted: ExtractedSkills = {
-    coreCS: [],
-    languages: [],
-    web: [],
-    data: [],
-    cloudDevOps: [],
-    testing: [],
-  }
+  const normalizedText = jdText.toLowerCase()
+  const skills = defaultExtractedSkills()
+  let totalSkillsFound = 0
 
-  // Extract Core CS
-  SKILL_CATEGORIES.coreCS.forEach((skill) => {
-    if (text.includes(skill.toLowerCase())) {
-      extracted.coreCS.push(skill)
-    }
-  })
+  // Extract skills from each category
+  for (const [category, keywords] of Object.entries(SKILL_KEYWORDS)) {
+    for (const keyword of keywords) {
+      // Check for exact word match or common variations
+      const patterns = [
+        `\\b${keyword}\\b`,
+        keyword.replace(/\+/g, '\\+'),
+        keyword.replace(/\s+/g, '[-\\s]?')
+      ]
 
-  // Extract Languages (handle C/C++/C# specially)
-  const langMap: Record<string, string[]> = {
-    java: ['java'],
-    python: ['python'],
-    javascript: ['javascript', 'js'],
-    typescript: ['typescript', 'ts'],
-    c: [' c ', ' c,', ' c.', 'c programming', 'c language'],
-    'c++': ['c++', 'cpp'],
-    'c#': ['c#', 'csharp', 'c sharp'],
-    go: ['go ', 'go,', 'go.', 'golang'],
-  }
-
-  Object.entries(langMap).forEach(([lang, patterns]) => {
-    if (patterns.some((p) => text.includes(p))) {
-      const displayName = lang === 'c' ? 'C' : lang === 'c++' ? 'C++' : lang === 'c#' ? 'C#' : lang.charAt(0).toUpperCase() + lang.slice(1)
-      if (!extracted.languages.includes(displayName)) {
-        extracted.languages.push(displayName)
+      for (const pattern of patterns) {
+        try {
+          const regex = new RegExp(pattern, 'i')
+          if (regex.test(normalizedText)) {
+            const skillName = formatSkillName(keyword)
+            if (!skills[category as keyof ExtractedSkills].includes(skillName)) {
+              skills[category as keyof ExtractedSkills].push(skillName)
+              totalSkillsFound++
+            }
+            break
+          }
+        } catch {
+          // Skip invalid regex patterns
+          continue
+        }
       }
     }
-  })
-
-  // Extract Web
-  const webMap: Record<string, string[]> = {
-    React: ['react', 'reactjs', 'react.js'],
-    'Next.js': ['next.js', 'nextjs', 'next js'],
-    'Node.js': ['node.js', 'nodejs', 'node js'],
-    Express: ['express', 'express.js', 'expressjs'],
-    REST: ['rest', 'restful', 'rest api', 'restful api'],
-    GraphQL: ['graphql', 'graph ql'],
   }
 
-  Object.entries(webMap).forEach(([skill, patterns]) => {
-    if (patterns.some((p) => text.includes(p))) {
-      extracted.web.push(skill)
-    }
-  })
-
-  // Extract Data
-  const dataMap: Record<string, string[]> = {
-    SQL: ['sql', 'structured query language'],
-    MongoDB: ['mongodb', 'mongo db', 'mongo'],
-    PostgreSQL: ['postgresql', 'postgres', 'postgre sql'],
-    MySQL: ['mysql', 'my sql'],
-    Redis: ['redis', 'redis cache'],
+  // If no skills found, use fallback
+  if (totalSkillsFound === 0) {
+    return defaultFallbackSkills()
   }
 
-  Object.entries(dataMap).forEach(([skill, patterns]) => {
-    if (patterns.some((p) => text.includes(p))) {
-      extracted.data.push(skill)
-    }
-  })
-
-  // Extract Cloud/DevOps
-  const cloudMap: Record<string, string[]> = {
-    AWS: ['aws', 'amazon web services', 'amazon aws'],
-    Azure: ['azure', 'microsoft azure'],
-    GCP: ['gcp', 'google cloud', 'google cloud platform'],
-    Docker: ['docker', 'containerization'],
-    Kubernetes: ['kubernetes', 'k8s'],
-    'CI/CD': ['ci/cd', 'cicd', 'ci-cd', 'continuous integration', 'continuous deployment'],
-    Linux: ['linux', 'unix'],
-  }
-
-  Object.entries(cloudMap).forEach(([skill, patterns]) => {
-    if (patterns.some((p) => text.includes(p))) {
-      extracted.cloudDevOps.push(skill)
-    }
-  })
-
-  // Extract Testing
-  const testingMap: Record<string, string[]> = {
-    Selenium: ['selenium'],
-    Cypress: ['cypress'],
-    Playwright: ['playwright'],
-    JUnit: ['junit', 'j unit'],
-    PyTest: ['pytest', 'py test'],
-  }
-
-  Object.entries(testingMap).forEach(([skill, patterns]) => {
-    if (patterns.some((p) => text.includes(p))) {
-      extracted.testing.push(skill)
-    }
-  })
-
-  // If no skills detected, return general fresher stack
-  const hasAnySkills = Object.values(extracted).some((arr) => arr.length > 0)
-  if (!hasAnySkills) {
-    return GENERAL_FRESHER_STACK
-  }
-
-  return extracted
+  return skills
 }
 
-export function getDetectedCategories(skills: ExtractedSkills): string[] {
-  const categories: string[] = []
-  if (skills.coreCS.length > 0) categories.push('coreCS')
-  if (skills.languages.length > 0) categories.push('languages')
-  if (skills.web.length > 0) categories.push('web')
-  if (skills.data.length > 0) categories.push('data')
-  if (skills.cloudDevOps.length > 0) categories.push('cloudDevOps')
-  if (skills.testing.length > 0) categories.push('testing')
-  return categories
+function formatSkillName(keyword: string): string {
+  // Format skill name for display
+  const specialCases: Record<string, string> = {
+    'c++': 'C++',
+    'cpp': 'C++',
+    'js': 'JavaScript',
+    'ts': 'TypeScript',
+    'nodejs': 'Node.js',
+    'nextjs': 'Next.js',
+    'os': 'Operating Systems',
+    'cn': 'Computer Networks',
+    'dbms': 'DBMS',
+    'toc': 'Theory of Computation',
+    'ml': 'Machine Learning',
+    'dsa': 'DSA'
+  }
+
+  if (specialCases[keyword.toLowerCase()]) {
+    return specialCases[keyword.toLowerCase()]
+  }
+
+  // Capitalize each word
+  return keyword
+    .split(/[-\s]+/)
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ')
+}
+
+// Check if skills are empty (all categories empty)
+export function hasNoSkills(skills: ExtractedSkills): boolean {
+  return Object.values(skills).every(arr => arr.length === 0)
+}
+
+// Get all skills as flat array
+export function getAllSkills(skills: ExtractedSkills): string[] {
+  return Object.values(skills).flat()
 }

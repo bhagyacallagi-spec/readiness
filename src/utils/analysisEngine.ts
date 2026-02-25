@@ -1,309 +1,307 @@
-import type { ExtractedSkills, RoundChecklist, DayPlan } from '../types/analysis'
+import type { ExtractedSkills, Checklist, DayPlan } from '../types/analysis'
+import { getAllSkills } from './skillExtractor'
 
-export function generateChecklist(skills: ExtractedSkills): RoundChecklist[] {
-  const hasWeb = skills.web.length > 0
-  const hasData = skills.data.length > 0
-  const hasCloud = skills.cloudDevOps.length > 0
-  const languages = skills.languages
-
-  const round1: RoundChecklist = {
-    round: 1,
-    title: 'Aptitude / Basics',
-    items: [
-      { id: 'r1-1', text: 'Practice quantitative aptitude (percentages, ratios, time-speed)', completed: false },
-      { id: 'r1-2', text: 'Solve logical reasoning puzzles (patterns, series, coding-decoding)', completed: false },
-      { id: 'r1-3', text: 'Review verbal ability (grammar, comprehension, sentence correction)', completed: false },
-      { id: 'r1-4', text: 'Take 2-3 full-length mock aptitude tests', completed: false },
-      { id: 'r1-5', text: 'Brush up on basic mathematics (probability, permutations)', completed: false },
-    ],
-  }
-
-  const round2Items = [
-    { id: 'r2-1', text: 'Review array and string manipulation problems', completed: false },
-    { id: 'r2-2', text: 'Practice linked list and tree traversal algorithms', completed: false },
-    { id: 'r2-3', text: 'Solve graph problems (BFS, DFS, shortest path)', completed: false },
-    { id: 'r2-4', text: 'Review dynamic programming patterns', completed: false },
-    { id: 'r2-5', text: 'Study OOP concepts: inheritance, polymorphism, encapsulation', completed: false },
-    { id: 'r2-6', text: 'Review DBMS: normalization, joins, indexing', completed: false },
-    { id: 'r2-7', text: 'Practice OS concepts: processes, threads, memory management', completed: false },
-  ]
-
-  if (languages.includes('Java')) {
-    round2Items.push({ id: 'r2-java', text: 'Java: Collections framework, JVM internals, multithreading', completed: false })
-  }
-  if (languages.includes('Python')) {
-    round2Items.push({ id: 'r2-py', text: 'Python: List/dict comprehensions, decorators, generators', completed: false })
-  }
-
-  const round2: RoundChecklist = {
-    round: 2,
-    title: 'DSA + Core CS',
-    items: round2Items,
-  }
-
-  const round3Items = [
-    { id: 'r3-1', text: 'Prepare 2-3 project explanations with architecture diagrams', completed: false },
-    { id: 'r3-2', text: 'Document your role and contributions in each project', completed: false },
-    { id: 'r3-3', text: 'Prepare answers for "Tell me about yourself"', completed: false },
-    { id: 'r3-4', text: 'Review resume thoroughly - every point must be explainable', completed: false },
-  ]
-
-  if (hasWeb) {
-    round3Items.push(
-      { id: 'r3-web1', text: 'Web: Explain REST API design principles and best practices', completed: false },
-      { id: 'r3-web2', text: 'Web: Compare frontend frameworks and state management', completed: false }
+// Generate preparation checklist based on skills
+export function generateChecklist(skills: ExtractedSkills): Checklist[] {
+  const allSkills = getAllSkills(skills)
+  const hasDSA = allSkills.some(s => 
+    ['Data Structures', 'Algorithms', 'DSA'].includes(s)
+  )
+  const hasWeb = allSkills.some(s =>
+    ['React', 'Angular', 'Vue', 'Node.js', 'JavaScript', 'TypeScript'].includes(s)
+  )
+  const hasSystemDesign = allSkills.some(s =>
+    ['System Design', 'Microservices', 'Distributed Systems'].includes(s)
+  )
+  const isFallback = skills.other.length > 0 && 
+    ['Communication', 'Problem solving', 'Basic coding', 'Projects'].every(s => 
+      skills.other.includes(s)
     )
-  }
-  if (hasData) {
-    round3Items.push(
-      { id: 'r3-data1', text: 'Database: Design a schema for e-commerce/booking system', completed: false },
-      { id: 'r3-data2', text: 'Database: Explain query optimization and indexing strategies', completed: false }
-    )
-  }
-  if (hasCloud) {
-    round3Items.push(
-      { id: 'r3-cloud1', text: 'Cloud: Explain microservices architecture and deployment', completed: false },
-      { id: 'r3-cloud2', text: 'Cloud: Describe CI/CD pipeline you would set up', completed: false }
-    )
-  }
 
-  const round3: RoundChecklist = {
-    round: 3,
-    title: 'Tech Interview (Projects + Stack)',
-    items: round3Items,
-  }
-
-  const round4: RoundChecklist = {
-    round: 4,
-    title: 'Managerial / HR',
-    items: [
-      { id: 'r4-1', text: 'Prepare "Why do you want to join this company?"', completed: false },
-      { id: 'r4-2', text: 'Research company products, culture, and recent news', completed: false },
-      { id: 'r4-3', text: 'Prepare salary expectations and negotiation points', completed: false },
-      { id: 'r4-4', text: 'Practice "Where do you see yourself in 5 years?"', completed: false },
-      { id: 'r4-5', text: 'Prepare questions to ask the interviewer', completed: false },
-      { id: 'r4-6', text: 'Review strengths and weaknesses with examples', completed: false },
-      { id: 'r4-7', text: 'Prepare for situational questions (conflict resolution, leadership)', completed: false },
-    ],
-  }
-
-  return [round1, round2, round3, round4]
-}
-
-export function generatePlan(skills: ExtractedSkills): DayPlan[] {
-  const hasWeb = skills.web.length > 0
-  const hasData = skills.data.length > 0
-  const hasCloud = skills.cloudDevOps.length > 0
-  const hasTesting = skills.testing.length > 0
-
-  const day1Tasks = [
-    'Review OOP concepts with examples',
-    'Study DBMS: normalization and ACID properties',
-    'Practice 5 array/string problems',
-  ]
-
-  const day2Tasks = [
-    'Review OS concepts: processes, threads, scheduling',
-    'Study computer networks basics',
-    'Practice 5 problems on linked lists',
-  ]
-
-  const day3Tasks = [
-    'Practice tree and graph algorithms',
-    'Solve 5 medium DSA problems',
-    'Review sorting and searching algorithms',
-  ]
-
-  const day4Tasks = [
-    'Focus on dynamic programming patterns',
-    'Practice recursion and backtracking',
-    'Solve 5 hard DSA problems',
-  ]
-
-  if (hasWeb) {
-    day4Tasks.push('Review frontend concepts: DOM, events, async/await')
-  }
-
-  const day5Tasks = [
-    'Polish your resume - ensure all points are verifiable',
-    'Prepare project explanations with technical depth',
-    'Create architecture diagrams for major projects',
-  ]
-
-  if (hasData) {
-    day5Tasks.push('Design database schemas for common scenarios')
-  }
-
-  const day6Tasks = [
-    'Practice mock interviews with a friend or mirror',
-    'Prepare answers for common behavioral questions',
-    'Research the company thoroughly',
-  ]
-
-  if (hasCloud) {
-    day6Tasks.push('Review cloud architecture patterns and deployment strategies')
-  }
-
-  const day7Tasks = [
-    'Review weak areas identified during practice',
-    'Go through all formulas and key concepts',
-    'Rest well - mental preparation is crucial',
-  ]
-
-  if (hasTesting) {
-    day7Tasks.push('Review testing frameworks and TDD principles')
+  if (isFallback) {
+    return generateFallbackChecklist()
   }
 
   return [
-    { day: 1, title: 'Basics + Core CS', tasks: day1Tasks },
-    { day: 2, title: 'Core CS Continued', tasks: day2Tasks },
-    { day: 3, title: 'DSA + Coding', tasks: day3Tasks },
-    { day: 4, title: 'Advanced DSA', tasks: day4Tasks },
-    { day: 5, title: 'Projects + Resume', tasks: day5Tasks },
-    { day: 6, title: 'Mock Interviews', tasks: day6Tasks },
-    { day: 7, title: 'Revision + Rest', tasks: day7Tasks },
+    {
+      round: 1,
+      roundTitle: 'Online Assessment / Screening',
+      items: [
+        { id: '1-1', text: hasDSA ? 'Practice 2-3 DSA problems daily' : 'Review basic coding concepts' },
+        { id: '1-2', text: 'Complete aptitude and logical reasoning exercises' },
+        { id: '1-3', text: 'Time yourself solving practice problems' },
+      ]
+    },
+    {
+      round: 2,
+      roundTitle: 'Technical Round 1',
+      items: [
+        { id: '2-1', text: hasDSA ? 'Revise core DSA concepts (Arrays, Trees, Graphs)' : 'Review fundamental programming concepts' },
+        { id: '2-2', text: 'Practice explaining your approach out loud' },
+        { id: '2-3', text: 'Prepare to write clean, optimized code on whiteboard/IDE' },
+      ]
+    },
+    {
+      round: 3,
+      roundTitle: 'Technical Round 2 / System Design',
+      items: [
+        { id: '3-1', text: hasSystemDesign ? 'Study scalable system design patterns' : 'Deep dive into your project architecture' },
+        { id: '3-2', text: hasWeb ? 'Review web technologies and frameworks' : 'Brush up on core domain knowledge' },
+        { id: '3-3', text: 'Prepare detailed explanation of past projects' },
+      ]
+    },
+    {
+      round: 4,
+      roundTitle: 'HR / Behavioral Round',
+      items: [
+        { id: '4-1', text: 'Prepare STAR format responses for behavioral questions' },
+        { id: '4-2', text: 'Research company culture and values' },
+        { id: '4-3', text: 'Prepare questions to ask the interviewer' },
+      ]
+    }
   ]
 }
 
+function generateFallbackChecklist(): Checklist[] {
+  return [
+    {
+      round: 1,
+      roundTitle: 'Application & Screening',
+      items: [
+        { id: '1-1', text: 'Polish your resume highlighting projects' },
+        { id: '1-2', text: 'Practice basic aptitude questions' },
+        { id: '1-3', text: 'Prepare a strong elevator pitch' },
+      ]
+    },
+    {
+      round: 2,
+      roundTitle: 'Technical Discussion',
+      items: [
+        { id: '2-1', text: 'Review basic coding fundamentals' },
+        { id: '2-2', text: 'Prepare to explain your projects in detail' },
+        { id: '2-3', text: 'Practice problem-solving out loud' },
+      ]
+    },
+    {
+      round: 3,
+      roundTitle: 'Final Interview',
+      items: [
+        { id: '3-1', text: 'Prepare behavioral questions using STAR method' },
+        { id: '3-2', text: 'Showcase communication skills' },
+        { id: '3-3', text: 'Demonstrate willingness to learn' },
+      ]
+    }
+  ]
+}
+
+// Generate 7-day preparation plan
+export function generatePlan(skills: ExtractedSkills): DayPlan[] {
+  const allSkills = getAllSkills(skills)
+  const hasDSA = allSkills.some(s => 
+    ['Data Structures', 'Algorithms', 'DSA'].includes(s)
+  )
+  const hasWeb = allSkills.some(s =>
+    ['React', 'Angular', 'Vue', 'Node.js', 'JavaScript', 'TypeScript'].includes(s)
+  )
+  const hasCoreCS = allSkills.some(s =>
+    ['Operating Systems', 'Computer Networks', 'DBMS'].includes(s)
+  )
+  const isFallback = skills.other.length > 0 && 
+    ['Communication', 'Problem solving', 'Basic coding', 'Projects'].every(s => 
+      skills.other.includes(s)
+    )
+
+  if (isFallback) {
+    return generateFallbackPlan()
+  }
+
+  return [
+    {
+      day: 1,
+      focus: hasDSA ? 'DSA Fundamentals' : 'Core Concepts Review',
+      tasks: hasDSA 
+        ? ['Arrays & Strings problems', 'Time complexity analysis', 'Solve 3 easy problems']
+        : ['Review programming basics', 'Practice simple exercises', 'Set up coding environment']
+    },
+    {
+      day: 2,
+      focus: hasDSA ? 'Trees & Graphs' : 'Framework/Tool Deep Dive',
+      tasks: hasDSA
+        ? ['Binary tree traversals', 'Graph BFS/DFS', 'Solve 2 medium problems']
+        : hasWeb
+          ? ['Component architecture', 'State management', 'Build a mini project']
+          : ['Tool-specific exercises', 'Documentation review', 'Hands-on practice']
+    },
+    {
+      day: 3,
+      focus: hasCoreCS ? 'Core CS Subjects' : 'Project Work',
+      tasks: hasCoreCS
+        ? ['OS concepts (processes, memory)', 'DBMS (SQL, normalization)', 'CN (protocols, layers)']
+        : ['Work on portfolio project', 'Document your code', 'Prepare project demo']
+    },
+    {
+      day: 4,
+      focus: 'System Design / Projects',
+      tasks: ['High-level design concepts', 'Database schema design', 'Practice explaining trade-offs']
+    },
+    {
+      day: 5,
+      focus: 'Mock Interviews',
+      tasks: ['Practice with peer/friend', 'Record yourself explaining', 'Get feedback on communication']
+    },
+    {
+      day: 6,
+      focus: 'Company Research & HR Prep',
+      tasks: ['Research company products', 'Prepare behavioral stories', 'Draft questions to ask']
+    },
+    {
+      day: 7,
+      focus: 'Final Review & Rest',
+      tasks: ['Light revision of key concepts', 'Review your notes', 'Get good sleep', 'Stay calm!']
+    }
+  ]
+}
+
+function generateFallbackPlan(): DayPlan[] {
+  return [
+    {
+      day: 1,
+      focus: 'Communication Skills',
+      tasks: ['Practice introducing yourself', 'Record and review', 'Work on clarity and pace']
+    },
+    {
+      day: 2,
+      focus: 'Problem Solving',
+      tasks: ['Solve logic puzzles', 'Practice brain teasers', 'Work on structured thinking']
+    },
+    {
+      day: 3,
+      focus: 'Basic Coding',
+      tasks: ['Review programming syntax', 'Practice simple programs', 'Debug existing code']
+    },
+    {
+      day: 4,
+      focus: 'Project Deep Dive',
+      tasks: ['Document your projects', 'Prepare explanations', 'Identify key learnings']
+    },
+    {
+      day: 5,
+      focus: 'Mock Practice',
+      tasks: ['Practice with friend/family', 'Get feedback', 'Improve weak areas']
+    },
+    {
+      day: 6,
+      focus: 'Company Research',
+      tasks: ['Study company background', 'Understand their products', 'Prepare fit questions']
+    },
+    {
+      day: 7,
+      focus: 'Final Prep',
+      tasks: ['Review all notes', 'Prepare questions', 'Rest and recharge']
+    }
+  ]
+}
+
+// Generate likely interview questions
 export function generateQuestions(skills: ExtractedSkills): string[] {
+  const allSkills = getAllSkills(skills)
+  const isFallback = skills.other.length > 0 && 
+    ['Communication', 'Problem solving', 'Basic coding', 'Projects'].every(s => 
+      skills.other.includes(s)
+    )
+
+  if (isFallback) {
+    return generateFallbackQuestions()
+  }
+
   const questions: string[] = []
 
-  // Core CS questions
-  if (skills.coreCS.includes('DSA')) {
+  // DSA questions
+  if (allSkills.some(s => ['Data Structures', 'Algorithms', 'DSA'].includes(s))) {
     questions.push(
-      'How would you optimize search in a sorted array? Compare binary vs linear search.',
-      'Explain the time and space complexity of quicksort and mergesort.',
-      'When would you use a hash table vs a balanced BST?'
-    )
-  }
-
-  if (skills.coreCS.includes('OOP')) {
-    questions.push(
-      'Explain the difference between abstraction and encapsulation with examples.',
-      'What is polymorphism? Demonstrate with code examples.',
-      'Why is inheritance sometimes considered harmful?'
-    )
-  }
-
-  if (skills.coreCS.includes('DBMS')) {
-    questions.push(
-      'Explain database normalization. What problems does 3NF solve?',
-      'Compare INNER JOIN, LEFT JOIN, and FULL OUTER JOIN with examples.',
-      'What is database indexing and when does it help vs hurt performance?'
-    )
-  }
-
-  // Language-specific questions
-  if (skills.languages.includes('Java')) {
-    questions.push(
-      'Explain the difference between String, StringBuilder, and StringBuffer.',
-      'How does Java handle memory management and garbage collection?',
-      'What is the difference between HashMap and ConcurrentHashMap?'
-    )
-  }
-
-  if (skills.languages.includes('Python')) {
-    questions.push(
-      'Explain Python\'s GIL and its impact on multithreading.',
-      'What are decorators and how do they work?',
-      'Compare lists, tuples, and sets. When would you use each?'
-    )
-  }
-
-  if (skills.languages.includes('JavaScript') || skills.languages.includes('TypeScript')) {
-    questions.push(
-      'Explain the event loop in JavaScript.',
-      'What is the difference between == and ===?',
-      'How does closure work in JavaScript?'
+      'Explain the difference between Array and Linked List. When would you use each?',
+      'How do you detect a cycle in a linked list?',
+      'Explain time and space complexity. Why is Big O notation important?'
     )
   }
 
   // Web questions
-  if (skills.web.includes('React')) {
+  if (allSkills.some(s => ['React', 'Angular', 'Vue'].includes(s))) {
     questions.push(
-      'Explain state management options in React: useState, useReducer, Context, Redux.',
-      'What is the virtual DOM and how does React use it?',
-      'Explain useEffect and its dependency array.'
+      'Explain the Virtual DOM and how it improves performance.',
+      'What are React Hooks? Explain useState and useEffect.',
+      'How do you manage state in a large frontend application?'
     )
   }
 
-  if (skills.web.includes('Node.js')) {
+  // Backend questions
+  if (allSkills.some(s => ['Node.js', 'Express', 'Spring Boot'].includes(s))) {
     questions.push(
-      'How does Node.js handle asynchronous operations?',
-      'Explain the middleware pattern in Express.js.',
-      'What is the event loop in Node.js?'
+      'How do you design a RESTful API? What are the best practices?',
+      'Explain middleware in Express.js.',
+      'How do you handle authentication and authorization?'
     )
   }
 
-  if (skills.web.includes('REST')) {
+  // Database questions
+  if (allSkills.some(s => ['SQL', 'MySQL', 'PostgreSQL', 'MongoDB'].includes(s))) {
     questions.push(
-      'What are RESTful API design principles?',
-      'Explain HTTP methods: GET, POST, PUT, DELETE, PATCH.',
-      'What is idempotency and which HTTP methods should be idempotent?'
+      'What is database normalization? Explain 1NF, 2NF, 3NF.',
+      'Difference between SQL and NoSQL databases? When to use each?',
+      'How do you optimize slow database queries?'
     )
   }
 
-  // Data questions
-  if (skills.data.includes('SQL')) {
+  // System design questions
+  if (allSkills.some(s => ['System Design', 'Microservices'].includes(s))) {
     questions.push(
-      'Write a query to find the second highest salary.',
-      'Explain the difference between clustered and non-clustered indexes.',
-      'What are ACID properties and why are they important?'
+      'Design a URL shortener service.',
+      'How would you design a scalable notification system?',
+      'Explain load balancing and its types.'
     )
   }
 
-  if (skills.data.includes('MongoDB')) {
+  // Core CS questions
+  if (allSkills.some(s => ['Operating Systems', 'Computer Networks', 'DBMS'].includes(s))) {
     questions.push(
-      'When would you choose MongoDB over a relational database?',
-      'Explain the aggregation pipeline in MongoDB.',
-      'How does MongoDB handle sharding?'
+      'Explain process vs thread.',
+      'What is the difference between TCP and UDP?',
+      'Explain ACID properties in databases.'
     )
   }
 
   // Cloud/DevOps questions
-  if (skills.cloudDevOps.includes('AWS') || skills.cloudDevOps.includes('Azure') || skills.cloudDevOps.includes('GCP')) {
+  if (allSkills.some(s => ['AWS', 'Azure', 'Docker', 'Kubernetes'].includes(s))) {
     questions.push(
-      'Explain the difference between IaaS, PaaS, and SaaS.',
-      'What is auto-scaling and how does it work?',
-      'Compare virtual machines vs containers.'
+      'What is the difference between Docker and Kubernetes?',
+      'Explain CI/CD pipeline and its benefits.',
+      'How do you ensure high availability in cloud applications?'
     )
   }
 
-  if (skills.cloudDevOps.includes('Docker')) {
-    questions.push(
-      'What is the difference between an image and a container?',
-      'Explain Docker networking modes.',
-      'How would you optimize a Docker image size?'
-    )
-  }
+  // General questions (always included)
+  questions.push(
+    'Tell me about yourself and your background.',
+    'Describe a challenging project you worked on.',
+    'Why do you want to join our company?',
+    'Where do you see yourself in 5 years?'
+  )
 
-  if (skills.cloudDevOps.includes('Kubernetes')) {
-    questions.push(
-      'Explain Kubernetes pods, deployments, and services.',
-      'What is a ConfigMap and when would you use it?',
-      'How does Kubernetes handle service discovery?'
-    )
-  }
-
-  // Testing questions
-  if (skills.testing.length > 0) {
-    questions.push(
-      'What is the difference between unit testing and integration testing?',
-      'Explain TDD (Test Driven Development) and its benefits.',
-      'What is mocking and why is it useful in testing?'
-    )
-  }
-
-  // General questions if list is short
-  if (questions.length < 10) {
-    questions.push(
-      'Explain your most challenging project and how you overcame obstacles.',
-      'How do you stay updated with the latest technology trends?',
-      'Describe a time when you had to learn a new technology quickly.',
-      'How do you approach debugging a complex issue?',
-      'What is your approach to code reviews?'
-    )
-  }
-
+  // Return first 10 questions
   return questions.slice(0, 10)
+}
+
+function generateFallbackQuestions(): string[] {
+  return [
+    'Tell me about yourself.',
+    'Why are you interested in this role?',
+    'Describe a time when you solved a difficult problem.',
+    'How do you approach learning new technologies?',
+    'Tell me about a project you are proud of.',
+    'How do you handle feedback and criticism?',
+    'Describe a situation where you worked in a team.',
+    'What are your strengths and weaknesses?',
+    'Why should we hire you?',
+    'Do you have any questions for us?'
+  ]
 }

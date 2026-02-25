@@ -1,4 +1,5 @@
 import type { CompanyIntel, CompanySize, ExtractedSkills, RoundMapping } from '../types/analysis'
+import { getAllSkills } from './skillExtractor'
 
 // Known enterprise companies
 const ENTERPRISE_COMPANIES = [
@@ -97,15 +98,15 @@ export function generateRoundMapping(
   extractedSkills: ExtractedSkills
 ): RoundMapping[] {
   const { size } = companyIntel
-  const allSkills = Object.values(extractedSkills).flat()
+  const allSkills = getAllSkills(extractedSkills)
   const hasDSA = allSkills.some(s => 
-    ['data structures', 'algorithms', 'problem solving', 'competitive programming'].includes(s.toLowerCase())
+    ['Data Structures', 'Algorithms', 'DSA'].includes(s)
   )
   const hasWeb = allSkills.some(s =>
-    ['react', 'angular', 'vue', 'node', 'express', 'javascript', 'typescript', 'frontend', 'backend'].includes(s.toLowerCase())
+    ['React', 'Angular', 'Vue', 'Node.js', 'JavaScript', 'TypeScript'].includes(s)
   )
   const hasSystemDesign = allSkills.some(s =>
-    ['system design', 'microservices', 'distributed systems', 'scalability'].includes(s.toLowerCase())
+    ['System Design', 'Microservices', 'Distributed Systems'].includes(s)
   )
   
   if (size === 'enterprise') {
@@ -121,37 +122,33 @@ function generateEnterpriseRounds(hasDSA: boolean, hasSystemDesign: boolean): Ro
   const rounds: RoundMapping[] = [
     {
       round: 1,
-      title: 'Online Assessment',
-      description: 'Aptitude + Coding problems on HackerRank/CodeSignal platform',
-      whyItMatters: 'Filters candidates based on fundamental problem-solving ability before investing interviewer time',
+      roundTitle: 'Online Assessment',
       focusAreas: hasDSA 
         ? ['DSA problems (Easy-Medium)', 'Aptitude & logical reasoning', 'Time management']
-        : ['Basic coding logic', 'Aptitude & reasoning', 'Attention to detail']
+        : ['Basic coding logic', 'Aptitude & reasoning', 'Attention to detail'],
+      whyItMatters: 'Filters candidates based on fundamental problem-solving ability before investing interviewer time'
     },
     {
       round: 2,
-      title: 'Technical Round 1',
-      description: 'DSA deep dive + Core CS fundamentals',
-      whyItMatters: 'Enterprises need engineers who can write efficient, scalable code and understand underlying systems',
+      roundTitle: 'Technical Round 1',
       focusAreas: hasDSA
         ? ['Data Structures (Arrays, Trees, Graphs)', 'Algorithms (DP, Greedy, Recursion)', 'Complexity analysis']
-        : ['Problem-solving approach', 'Code quality & readability', 'Basic optimization']
+        : ['Problem-solving approach', 'Code quality & readability', 'Basic optimization'],
+      whyItMatters: 'Enterprises need engineers who can write efficient, scalable code and understand underlying systems'
     },
     {
       round: 3,
-      title: 'Technical Round 2',
-      description: 'System Design + Projects discussion',
-      whyItMatters: 'Enterprise systems operate at massive scale; understanding distributed design is crucial',
+      roundTitle: 'Technical Round 2',
       focusAreas: hasSystemDesign
         ? ['High-level system design', 'Database design & scaling', 'Microservices architecture']
-        : ['Project architecture explanation', 'Design trade-offs discussion', 'Scalability awareness']
+        : ['Project architecture explanation', 'Design trade-offs discussion', 'Scalability awareness'],
+      whyItMatters: 'Enterprise systems operate at massive scale; understanding distributed design is crucial'
     },
     {
       round: 4,
-      title: 'Behavioral + HR',
-      description: 'Leadership principles, culture fit, compensation discussion',
-      whyItMatters: 'Enterprise success depends on collaboration, leadership, and alignment with company values',
-      focusAreas: ['STAR method responses', 'Leadership examples', 'Why this company?', 'Career goals alignment']
+      roundTitle: 'Behavioral + HR',
+      focusAreas: ['STAR method responses', 'Leadership examples', 'Why this company?', 'Career goals alignment'],
+      whyItMatters: 'Enterprise success depends on collaboration, leadership, and alignment with company values'
     }
   ]
   return rounds
@@ -161,28 +158,25 @@ function generateMidSizeRounds(hasDSA: boolean, hasWeb: boolean): RoundMapping[]
   const rounds: RoundMapping[] = [
     {
       round: 1,
-      title: 'Coding + Aptitude',
-      description: 'Mixed assessment with practical coding problems',
-      whyItMatters: 'Mid-size companies need versatile engineers who can code and think logically',
+      roundTitle: 'Coding + Aptitude',
       focusAreas: hasDSA
         ? ['Medium difficulty DSA', 'Problem decomposition', 'Code efficiency']
-        : ['Practical coding scenarios', 'Logic & reasoning', 'Language proficiency']
+        : ['Practical coding scenarios', 'Logic & reasoning', 'Language proficiency'],
+      whyItMatters: 'Mid-size companies need versatile engineers who can code and think logically'
     },
     {
       round: 2,
-      title: 'Technical Deep Dive',
-      description: 'Stack-specific questions + Project walkthrough',
-      whyItMatters: 'Mid-size teams need depth in relevant technologies to move fast with quality',
+      roundTitle: 'Technical Deep Dive',
       focusAreas: hasWeb
         ? ['Frontend frameworks', 'Backend APIs & databases', 'Full-stack understanding']
-        : ['Core language expertise', 'Framework knowledge', 'Real-world problem solving']
+        : ['Core language expertise', 'Framework knowledge', 'Real-world problem solving'],
+      whyItMatters: 'Mid-size teams need depth in relevant technologies to move fast with quality'
     },
     {
       round: 3,
-      title: 'System Design + Culture',
-      description: 'Design discussion + Team fit evaluation',
-      whyItMatters: 'Mid-size growth requires people who can design systems and thrive in evolving environments',
-      focusAreas: ['System/component design', 'Product thinking', 'Collaboration examples', 'Growth mindset']
+      roundTitle: 'System Design + Culture',
+      focusAreas: ['System/component design', 'Product thinking', 'Collaboration examples', 'Growth mindset'],
+      whyItMatters: 'Mid-size growth requires people who can design systems and thrive in evolving environments'
     }
   ]
   return rounds
@@ -192,28 +186,25 @@ function generateStartupRounds(hasWeb: boolean, hasSystemDesign: boolean): Round
   const rounds: RoundMapping[] = [
     {
       round: 1,
-      title: 'Practical Coding',
-      description: 'Live coding session with real-world scenarios',
-      whyItMatters: 'Startups need engineers who can ship working code quickly and iterate',
+      roundTitle: 'Practical Coding',
       focusAreas: hasWeb
         ? ['Build a small feature', 'Debug existing code', 'API integration']
-        : ['Core language fluency', 'Problem-solving speed', 'Code clarity']
+        : ['Core language fluency', 'Problem-solving speed', 'Code clarity'],
+      whyItMatters: 'Startups need engineers who can ship working code quickly and iterate'
     },
     {
       round: 2,
-      title: 'Architecture Discussion',
-      description: 'Talk through system/component design + Past projects',
-      whyItMatters: 'Startup engineers often own entire features; architectural thinking prevents tech debt',
+      roundTitle: 'Architecture Discussion',
       focusAreas: hasSystemDesign
         ? ['Component architecture', 'Trade-off analysis', 'Tech stack decisions']
-        : ['Project structure', 'Design decisions made', 'Learning from failures']
+        : ['Project structure', 'Design decisions made', 'Learning from failures'],
+      whyItMatters: 'Startup engineers often own entire features; architectural thinking prevents tech debt'
     },
     {
       round: 3,
-      title: 'Culture & Fit',
-      description: 'Values alignment + Founder/CTO conversation',
-      whyItMatters: 'Early-stage startups depend on cultural alignment and shared mission commitment',
-      focusAreas: ['Entrepreneurial mindset', 'Ownership examples', 'Learning agility', 'Why startup?']
+      roundTitle: 'Culture & Fit',
+      focusAreas: ['Entrepreneurial mindset', 'Ownership examples', 'Learning agility', 'Why startup?'],
+      whyItMatters: 'Early-stage startups depend on cultural alignment and shared mission commitment'
     }
   ]
   return rounds
